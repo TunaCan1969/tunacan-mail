@@ -1,5 +1,7 @@
 name: APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -10,7 +12,8 @@ jobs:
           distribution: temurin
           java-version: '17'
       - run: unzip TunaCanMailPro-Android.zip && cd TunaCanMailPro-Android && bash gradlew assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: TunaCanMailPro-apk
-          path: TunaCanMailPro-Android/app/build/outputs/apk/debug/app-debug.apk
+      - run: |
+          cp TunaCanMailPro-Android/app/build/outputs/apk/debug/app-debug.apk TunaCanMailPro.apk
+          gh release create "v${{ github.run_number }}" TunaCanMailPro.apk --title "TunaCan MAIL PRO ${{ github.run_number }}" --notes "Yeni surum"
+        env:
+          GH_TOKEN: ${{ github.token }}
